@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Misty</title>
+<style>
+  body {
+    font-family: "Century Gothic", sans-serif;
+    font-size: 12px;
+    color: #001f4d;
+    background: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  #popupForm {
+    display: none;
+    background: #fff;
+    padding: 15px;
+    border: 1px solid #001f4d;
+    border-radius: 4px;
+    width: 280px;
+  }
+
+  #popupForm h3 {
+    font-size: 13px;
+    margin: 0 0 10px;
+    text-align: center;
+  }
+
+  #popupForm input,
+  #popupForm select,
+  #popupForm button {
+    width: 100%;
+    margin: 6px 0;
+    padding: 6px;
+    font-size: 12px;
+    border: 1px solid #001f4d;
+    border-radius: 3px;
+    background: #fff;
+  }
+
+  #popupForm button {
+    background: #001f4d;
+    color: #fff;
+    cursor: pointer;
+    border: none;
+  }
+
+  #popupForm button:hover {
+    background: #003399;
+  }
+
+  .form-error { border-color: red !important; }
+  .shake { animation: shake 0.3s ease; }
+  @keyframes shake {
+    25% { transform: translateX(-3px); }
+    50% { transform: translateX(3px); }
+    75% { transform: translateX(-3px); }
+  }
+
+  #result {
+    margin-top: 15px;
+    padding: 10px;
+    border: 1px solid #001f4d;
+    border-radius: 4px;
+    width: 280px;
+    background: #fff;
+    display: none;
+  }
+
+  #result h4 {
+    text-align: center;
+    margin: 0 0 8px;
+    font-size: 13px;
+  }
+
+  #result p {
+    margin: 3px 0;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<form id="popupForm" novalidate>
+  <h3>Enter Details</h3>
+  <input type="text" id="fname" placeholder="Full Name">
+  <input type="number" id="age" placeholder="Age">
+  <select id="gender">
+    <option value="" disabled selected hidden>Select Gender...</option>
+    <option>Male</option>
+    <option>Female</option>
+    <option>Other</option>
+    <option>Prefer Not To Say</option>
+  </select>
+  <input type="text" id="otherGender" placeholder="Please specify..." style="display:none;">
+  <button type="submit">Submit</button>
+</form>
+
+<div id="result"></div>
+
+<script>
+const form=document.getElementById("popupForm"),
+      result=document.getElementById("result"),
+      fname=document.getElementById("fname"),
+      age=document.getElementById("age"),
+      gender=document.getElementById("gender"),
+      otherGender=document.getElementById("otherGender");
+
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==="n"){
+    e.preventDefault();
+    form.style.display="block";
+    fname.focus();
+  }
+});
+
+
+gender.addEventListener("change",()=>{
+  otherGender.style.display=gender.value==="Other"?"block":"none";
+  if(gender.value!=="Other") otherGender.value="";
+});
+
+
+document.addEventListener("keydown",e=>{
+  if(e.altKey&&e.key==="1"){
+    e.preventDefault();
+    form.reset();
+    otherGender.style.display="none";
+    fname.focus();
+  }
+});
+
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(document.activeElement.tagName==="INPUT"||document.activeElement.tagName==="SELECT"){
+      document.activeElement.value="";
+    }else{
+      form.style.display="none";
+    }
+  }
+});
+
+function loadFromStorage(show=false){
+  const saved=JSON.parse(localStorage.getItem("formData"));
+  if(saved&&show){
+    result.innerHTML=`
+      <h4>Submitted Data</h4>
+      <p><b>Full Name:</b> ${saved.name}</p>
+      <p><b>Age:</b> ${saved.age}</p>
+      <p><b>Gender:</b> ${saved.gender}</p>`;
+    result.style.display="block";
+  }else{
+    result.style.display="none";
+  }
+}
+
+
+form.addEventListener("submit",e=>{
+  e.preventDefault();
+  form.classList.remove("form-error","shake");
+
+  const nameVal=fname.value.trim(),
+        ageVal=age.value.trim(),
+        genderVal=gender.value,
+        otherVal=otherGender.value.trim();
+
+  if(!nameVal||!ageVal||!genderVal||(genderVal==="Other"&&!otherVal)){
+    form.classList.add("form-error","shake");
+    setTimeout(()=>form.classList.remove("form-error","shake"),300);
+    return;
+  }
+
+  const userData={name:nameVal,age:ageVal,gender:genderVal==="Other"?otherVal:genderVal};
+  localStorage.setItem("formData",JSON.stringify(userData));
+  loadFromStorage(true);
+  form.style.display="none";
+  form.reset();
+  otherGender.style.display="none";
+});
+
+
+window.addEventListener("storage",e=>{
+  if(e.key==="formData") loadFromStorage(true);
+});
+
+loadFromStorage(false);
+</script>
+
+</body>
+</html>
